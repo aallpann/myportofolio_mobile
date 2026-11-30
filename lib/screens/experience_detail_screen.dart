@@ -7,7 +7,7 @@ class ExperienceDetailScreen extends StatelessWidget {
   const ExperienceDetailScreen({super.key, required this.experience});
 
   String formatDate(DateTime? date) {
-    if (date == null) return 'Ongoing';
+    if (date == null) return 'Not specified';
     return '${date.day}/${date.month}/${date.year}';
   }
 
@@ -27,50 +27,40 @@ class ExperienceDetailScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 220,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return const SizedBox.shrink();
-                },
+                errorBuilder: (_, error, stackTrace) =>
+                    const Text('Thumbnail unavailable'),
               ),
-
             const SizedBox(height: 16),
-
             Text(
               experience.title,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-
             const SizedBox(height: 8),
-
-            Text(
-              experience.organization,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-
-            const SizedBox(height: 12),
-
-            Text('Category: ${experience.category}'),
-
-            const SizedBox(height: 12),
-
-            const Text(
-              'Description',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 4),
-
-            Text(experience.description),
-
-            const SizedBox(height: 16),
-
-            const Text('Period', style: TextStyle(fontWeight: FontWeight.bold)),
-
-            const SizedBox(height: 4),
-
-            Text('Start: ${formatDate(experience.startedAt)}'),
-            Text('End: ${formatDate(experience.endedAt)}'),
+            _detail('ID', experience.id ?? '-'),
+            _detail('Organization', experience.organization),
+            _detail('Category', experience.category),
+            _detail('Description', experience.description),
+            _detail('Start Date', formatDate(experience.startedAt)),
+            _detail('End Date', formatDate(experience.endedAt)),
+            _detail('Ongoing', experience.isOngoing ? 'Yes' : 'No'),
+            _detail('Star Count', experience.starCount.toString()),
+            _detail('Is Starred', experience.isStarred ? 'Yes' : 'No'),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _detail(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          Text(value),
+        ],
       ),
     );
   }

@@ -4,15 +4,16 @@ import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
+import 'package:myportofolio_mobile/screens/login_screen.dart';
 
-class ProjectFormPage extends StatefulWidget {
-  const ProjectFormPage({super.key});
+class ExperienceFormApiPage extends StatefulWidget {
+  const ExperienceFormApiPage({super.key});
 
   @override
-  State<ProjectFormPage> createState() => _ProjectFormPageState();
+  State<ExperienceFormApiPage> createState() => _ExperienceFormApiPageState();
 }
 
-class _ProjectFormPageState extends State<ProjectFormPage> {
+class _ExperienceFormApiPageState extends State<ExperienceFormApiPage> {
   final _formKey = GlobalKey<FormState>();
 
   final _titleController = TextEditingController();
@@ -104,6 +105,23 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
       Navigator.pop(context, true);
     } on ApiException catch (e) {
       if (!mounted) return;
+
+      if (e.statusCode == 401) {
+        await context.read<AuthState>().logout();
+
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Session expired. Please log in again.'),
+          ),
+        );
+
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+        );
+        return;
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed (${e.statusCode}): ${e.message}')),
@@ -238,3 +256,4 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
     );
   }
 }
+

@@ -5,14 +5,14 @@ import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
 import 'package:myportofolio_mobile/screens/experience_detail_screen.dart';
 
-class ProjectListScreen extends StatefulWidget {
-  const ProjectListScreen({super.key});
+class ExperienceListScreen extends StatefulWidget {
+  const ExperienceListScreen({super.key});
 
   @override
-  State<ProjectListScreen> createState() => _ProjectListScreenState();
+  State<ExperienceListScreen> createState() => _ExperienceListScreenState();
 }
 
-class _ProjectListScreenState extends State<ProjectListScreen> {
+class _ExperienceListScreenState extends State<ExperienceListScreen> {
   late Future<List<Experience>> _experiencesFuture;
 
   @override
@@ -116,3 +116,4 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
     );
   }
 }
+

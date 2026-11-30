@@ -1,6 +1,8 @@
 # MyPortfolio Mobile
 
-Aplikasi portofolio pribadi berbasis Flutter yang menampilkan informasi pemilik portofolio dan menu aksi untuk mengakses fitur portofolio.
+[![CI](https://github.com/aallpann/myportofolio_mobile/actions/workflows/main.yaml/badge.svg?branch=main)](https://github.com/aallpann/myportofolio_mobile/actions/workflows/main.yaml)
+
+Aplikasi portofolio pribadi berbasis Flutter yang menampilkan informasi pemilik portofolio serta menyediakan fitur untuk melihat dan menambahkan data pengalaman melalui integrasi dengan backend Django REST Framework.
 
 ## Cara Menjalankan
 
@@ -10,26 +12,88 @@ Aplikasi portofolio pribadi berbasis Flutter yang menampilkan informasi pemilik 
 4. Jalankan `flutter pub get`.
 5. Jalankan aplikasi dengan `flutter run`.
 
+### Backend Integration (Assignment 9)
+
+**Backend Repository:** https://github.com/aallpann/myportofolio
+
+**Backend Deployment:** https://alfan-kurnia-myportofolio.pws.cs.ui.ac.id/
+
+**Experience API Endpoint:** https://alfan-kurnia-myportofolio.pws.cs.ui.ac.id/api/v1/experiences/
+
+#### Setup
+
+Install dependencies:
+
+```bash
+flutter pub get
+```
+
+Generate JSON serialization files:
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+#### Running the Application
+
+For Chrome with a local Django server:
+
+```bash
+flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8000
+```
+
+For Android Emulator:
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
+```
+
+For the deployed Django backend:
+
+```bash
+flutter run -d chrome --dart-define=API_BASE_URL=https://alfan-kurnia-myportofolio.pws.cs.ui.ac.id
+```
+
+The `API_BASE_URL` value specifies the Django backend server. The application retrieves Experience data through the Django REST Framework API.
+
 ## Struktur Proyek
 
 ```text
 lib/
+├── config.dart
 ├── main.dart
+├── models/
+│   └── experience.dart
 ├── screens/
 │   ├── menu.dart
-│   ├── project_form.dart
-│   └── experience_form.dart
+│   ├── experience_detail_screen.dart
+│   ├── experience_form.dart
+│   ├── experience_form_api.dart
+│   ├── experience_list_screen.dart
+│   └── login_screen.dart
+├── services/
+│   ├── api_client.dart
+│   └── auth_state.dart
 └── widgets/
-    ├── left_drawer.dart
-    └── project_card.dart
+    ├── auth_guard.dart
+    ├── home_action_card.dart
+    └── left_drawer.dart
 ```
 
-- `main.dart`: Entry point aplikasi Flutter.
+- `config.dart`: Menyimpan konfigurasi URL backend API.
+- `main.dart`: Entry point aplikasi Flutter dan konfigurasi provider.
+- `models/experience.dart`: Model data Experience untuk serialisasi JSON.
 - `screens/menu.dart`: Halaman utama yang menampilkan informasi pemilik portofolio dan kartu aksi.
-- `screens/project_form.dart`: Formulir untuk menambahkan proyek.
-- `screens/experience_form.dart`: Formulir untuk menambahkan pengalaman.
-- `widgets/left_drawer.dart`: Komponen navigasi Drawer yang digunakan pada halaman aplikasi.
-- `widgets/project_card.dart`: Komponen kartu aksi pada halaman Home.
+- `screens/experience_list_screen.dart`: Menampilkan daftar pengalaman dari backend Django.
+- `screens/experience_detail_screen.dart`: Menampilkan detail pengalaman yang dipilih.
+- `screens/experience_form.dart`: Formulir Experience dari implementasi tugas sebelumnya.
+- `screens/experience_form_api.dart`: Formulir untuk menambahkan Experience melalui Django REST Framework.
+- `screens/login_screen.dart`: Halaman autentikasi pengguna.
+- `services/api_client.dart`: Mengelola komunikasi HTTP dengan backend API.
+- `services/auth_state.dart`: Mengelola status autentikasi dan token pengguna.
+- `widgets/auth_guard.dart`: Memastikan pengguna sudah login sebelum mengakses fitur yang memerlukan autentikasi.
+- `widgets/home_action_card.dart`: Komponen kartu aksi pada halaman Home.
+- `widgets/left_drawer.dart`: Komponen navigasi Drawer pada aplikasi.
 
 ### TUGAS 7
 
@@ -95,3 +159,18 @@ Pada Tugas 8, data pengalaman yang dimasukkan pengguna ditampilkan melalui Alert
 
 ### AI DISCLOSURE ###
 Dalam pengerjaan Tugas 8, saya menggunakan ChatGPT sebagai alat bantu untuk memahami instruksi tugas, mempelajari implementasi formulir menggunakan Flutter, serta membantu proses debugging. AI digunakan untuk membantu menyusun halaman formulir Experience menggunakan StatefulWidget, Form, dan GlobalKey<FormState>, menerapkan validasi input, menggunakan Date Picker untuk pemilihan tanggal, serta menampilkan ringkasan data melalui AlertDialog. AI juga membantu dalam menghubungkan halaman Experience dengan navigasi melalui kartu aksi di Home dan menu Drawer. Saya memberikan instruksi tugas dan potongan kode yang sedang dikerjakan secara bertahap, kemudian menggunakan saran AI sebagai referensi dalam proses implementasi. Saya tetap memeriksa dan menyesuaikan kode, menjalankan aplikasi, menguji fungsi formulir dan navigasi, serta menjalankan flutter analyze untuk memastikan kode tidak memiliki masalah.
+
+### TUGAS 9
+
+- **Backend Repository:** https://github.com/aallpann/myportofolio
+
+1. Saya menggunakan @JsonSerializable(fieldRename: FieldRename.snake) agar nama field pada model Flutter otomatis menyesuaikan format JSON dari Django REST Framework yang menggunakan snake_case. Sementara itu, @JsonKey(includeToJson: false) digunakan pada field id karena ID dibuat oleh server, sehingga tidak perlu dikirim kembali saat membuat data baru. Pendekatan ini mencegah ketidaksesuaian nama field, misalnya startedAt di Flutter yang harus dikirim sebagai started_at ke Django.
+
+2. Future pada FutureBuilder diinisialisasi di dalam initState() agar proses pengambilan data hanya dijalankan ketika screen pertama kali dibuat, bukan setiap kali build() dipanggil. Jika Future dibuat langsung di dalam build(), proses request API dapat berjalan berulang kali ketika widget mengalami rebuild. Sementara itu, ApiClient menggunakan ApiException agar informasi error HTTP, seperti status code dan pesan error, dapat ditangani secara jelas. Jika hanya mengembalikan null, penyebab kegagalan request akan lebih sulit diketahui dan ditangani.
+
+3. SessionAuthentication menggunakan session dan cookie yang umumnya digunakan ketika pengguna mengakses aplikasi melalui browser. Sementara itu, TokenAuthentication menggunakan token yang dikirim melalui header Authorization, sehingga lebih sesuai untuk aplikasi mobile Flutter yang berkomunikasi dengan backend melalui HTTP request. Pada proyek ini, TokenAuthentication digunakan oleh aplikasi mobile, sedangkan SessionAuthentication tetap diaktifkan agar autentikasi berbasis session pada Django tetap dapat digunakan.
+
+4. Job build menggunakan very_good_workflows untuk menjalankan pemeriksaan kualitas kode dan pengujian Flutter secara otomatis berdasarkan konfigurasi workflow. Pemeriksaan ini membantu memastikan kode dapat dianalisis dan diuji sebelum proses build dilanjutkan. Sementara itu, job build_apk bertugas menghasilkan APK release dan mengunggahnya sebagai artifact bernama app-release-apk. File *.g.dart dimasukkan ke .gitignore karena merupakan file hasil generate dari build_runner, sehingga tidak perlu disimpan secara manual di repository. Namun, CI tetap dapat menggunakannya karena proses code generation dijalankan kembali sebelum analisis dan build aplikasi.
+
+### AI DISCLOSURE ###
+Dalam pengerjaan Tugas 9, saya menggunakan ChatGPT sebagai alat bantu untuk memahami instruksi tugas, mempelajari integrasi Flutter dengan Django REST Framework, serta membantu mengidentifikasi dan memperbaiki kesalahan pada kode. Saya memberikan instruksi tugas, potongan kode, dan hasil pengujian secara bertahap untuk mendapatkan saran terkait implementasi model JSON, API Client, autentikasi token, penanganan error, dan konfigurasi CI/CD. Saya kemudian memeriksa kembali saran yang diberikan, menyesuaikannya dengan struktur proyek, serta menjalankan aplikasi, `flutter analyze`, dan `flutter test` untuk memastikan implementasi berjalan sesuai kebutuhan.

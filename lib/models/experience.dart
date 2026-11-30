@@ -4,7 +4,9 @@ part 'experience.g.dart';
 
 @JsonSerializable(fieldRename: FieldRename.snake)
 class Experience {
+  @JsonKey(includeToJson: false)
   final String? id;
+
   final String title;
   final String organization;
   final String description;
@@ -12,9 +14,15 @@ class Experience {
   final String? thumbnail;
   final DateTime startedAt;
   final DateTime? endedAt;
-  final bool? isOngoing;
-  final int? starCount;
-  final bool? isStarred;
+
+  @JsonKey(defaultValue: false, includeToJson: false)
+  final bool isOngoing;
+
+  @JsonKey(defaultValue: 0, includeToJson: false)
+  final int starCount;
+
+  @JsonKey(defaultValue: false, includeToJson: false)
+  final bool isStarred;
 
   const Experience({
     this.id,
@@ -25,9 +33,9 @@ class Experience {
     this.thumbnail,
     required this.startedAt,
     this.endedAt,
-    this.isOngoing,
-    this.starCount,
-    this.isStarred,
+    this.isOngoing = false,
+    this.starCount = 0,
+    this.isStarred = false,
   });
 
   factory Experience.fromJson(Map<String, dynamic> json) =>
