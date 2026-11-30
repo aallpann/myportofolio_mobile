@@ -73,6 +73,3 @@ class ItemCard extends StatelessWidget {
     );
   }
 }
-
-
-
